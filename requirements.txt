@@ -1,0 +1,19 @@
+# Orchestration
+langchain>=0.3,<0.4
+langchain-core>=0.3,<0.4
+langchain-text-splitters>=0.3,<0.4
+langgraph>=0.2
+
+# Offline LLM + embeddings (via local Ollama)
+langchain-ollama>=0.2
+
+# Graph + vector store
+neo4j>=5.20
+
+# Chat UI + graph visualization
+streamlit>=1.36
+pyvis>=0.3.2
+
+# Synthetic data + config
+faker>=25
+python-dotenv>=1.0
