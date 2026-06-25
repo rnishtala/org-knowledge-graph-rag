@@ -8,14 +8,11 @@ from __future__ import annotations
 
 from pyvis.network import Network
 
-# Color per node type (entity label).
-TYPE_COLORS = {
-    "Person": "#4C9AFF",
-    "Team": "#36B37E",
-    "Service": "#FF8B00",
-    "Decision": "#9F7AEA",
-    "Document": "#97A0AF",
-}
+from src.profile import active
+
+# Color per node type, from the active profile (explicit overrides + a palette
+# fallback for any type the profile doesn't name).
+TYPE_COLORS = active().viz_colors()
 SEED_BORDER = "#DE350B"  # red ring around vector-hit seed entities
 
 

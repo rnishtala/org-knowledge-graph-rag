@@ -2,5 +2,7 @@
 __pycache__/
 *.pyc
 .env
-data/corpus.json
+data/*/corpus.json
+data/*/embeddings.json
+data/*/embeddings.json.tmp
 .DS_Store

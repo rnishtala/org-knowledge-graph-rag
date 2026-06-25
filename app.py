@@ -9,18 +9,16 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from config import settings
+from src.profile import active
 from src.rag_graph import answer
 from src.visualize import legend_markdown, render_subgraph_html
 
-st.set_page_config(page_title="Org Knowledge Assistant", page_icon="🧭", layout="wide")
+BRAND = active().branding
 
-EXAMPLES = [
-    "Who owns the billing-api and what does it depend on?",
-    "What services depend on event-bus?",
-    "Who decided to adopt OAuth2, and which service was it about?",
-    "Who is on the Identity team and who leads it?",
-    "If payments-gateway is down, which services are affected?",
-]
+st.set_page_config(page_title=BRAND["title"],
+                   page_icon=BRAND["icon"], layout="wide")
+
+EXAMPLES = BRAND["examples"]
 
 
 def show_provenance(msg: dict) -> None:
@@ -49,8 +47,8 @@ def show_provenance(msg: dict) -> None:
 
 
 with st.sidebar:
-    st.header("🧭 Org Knowledge Assistant")
-    st.caption("Graph + vector RAG over a synthetic Product & Engineering org.")
+    st.header(f"{BRAND['icon']} {BRAND['title']}")
+    st.caption(BRAND["tagline"])
     st.markdown("**Stack:** Neo4j (graph + vector) · LangChain · LangGraph · Ollama")
     st.divider()
     st.subheader("Try asking")
@@ -77,7 +75,7 @@ for m in st.session_state.messages:
         if m["role"] == "assistant" and (m.get("facts") or m.get("nodes")):
             show_provenance(m)
 
-prompt = st.chat_input("Ask about teams, services, ownership, dependencies, decisions…")
+prompt = st.chat_input(BRAND["chat_placeholder"])
 if "pending" in st.session_state and st.session_state.pending:
     prompt = st.session_state.pop("pending")
 

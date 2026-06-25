@@ -14,19 +14,10 @@ from langchain_core.prompts import ChatPromptTemplate
 from langgraph.graph import END, START, StateGraph
 
 from src.llm import get_llm
+from src.profile import active
 from src.retriever import Retrieved, retrieve
 
-SYSTEM_PROMPT = """You are an organizational knowledge assistant for a software \
-company's Product and Engineering org. Answer questions about who owns what, \
-service dependencies, team membership, and engineering decisions.
-
-Rules:
-- Answer ONLY from the provided context (relationships + documents).
-- Relationship facts are authoritative for ownership, dependencies, membership, \
-and decisions. Prefer them for "who owns / what depends on / who decided" questions.
-- If the context does not contain the answer, say you don't have that information.
-- Be concise. When relevant, name the specific team, service, person, or ADR.
-"""
+SYSTEM_PROMPT = active().branding["system_prompt"]
 
 USER_PROMPT = """Question: {question}
 
@@ -88,7 +79,7 @@ def answer(question: str) -> dict:
 if __name__ == "__main__":
     import sys
 
-    q = " ".join(sys.argv[1:]) or "Who owns the billing-api and what does it depend on?"
+    q = " ".join(sys.argv[1:]) or "Which repositories does the Collector SIG own?"
     out = answer(q)
     print("Q:", q)
     print("\nA:", out["answer"])

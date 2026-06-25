@@ -1,0 +1,52 @@
+# Example profile — the zero-code path for a brand-new project.
+#
+# Copy this to profiles/<your-project>.yaml, edit, then build with:
+#     python rebuild.py --profile <your-project> --refresh
+#
+# With NO Python hook, the generic builder gives you, for any GitHub org:
+#   * Repository nodes (description, language, stars)
+#   * Person nodes + MAINTAINS edges parsed from each repo's CODEOWNERS
+#   * any curated nodes/edges you declare below
+#   * prose docs you list, chunked + embedded + auto-linked to entities
+# Retrieval tuning and graph colors are AUTO-DERIVED from the built corpus, so
+# you can leave `retrieval:` and `viz_colors:` out entirely and it still works.
+
+name: example
+github_org: kubernetes-sigs
+
+repos:
+  # Pick a subset so the first build is fast; drop `match` to take the whole org.
+  match: "^(kustomize|controller-runtime|kubebuilder)$"
+  exclude_forks: true
+  codeowners: true          # parse CODEOWNERS -> Person MAINTAINS Repository
+
+# Optional: ingest a few real docs as prose (great vector-search material).
+prose_docs:
+  - { repo: kubebuilder, path: README.md, ref: master,
+      title: "Kubebuilder README", type: doc }
+
+# Optional: hand-authored knowledge the APIs don't expose as structured data.
+curated:
+  nodes:
+    - { id: concept-controller, type: Concept, name: "Controller",
+        desc: "A control loop that watches resources and drives state toward spec." }
+    - { id: concept-crd, type: Concept, name: "CustomResourceDefinition",
+        desc: "Extends the Kubernetes API with a new resource type." }
+  edges:
+    - { source: concept-controller, target: concept-crd, type: RECONCILES }
+  # Edges between repos (resolved by repo name against the fetched org repos):
+  repo_edges:
+    - { source_repo: kubebuilder, target_repo: controller-runtime, type: DEPENDS_ON }
+
+branding:
+  title: "kubebuilder Knowledge Assistant"
+  icon: "☸️"
+  domain: "Kubebuilder / controller-runtime"
+  tagline: "Graph + vector RAG over a Kubernetes controller tooling corpus."
+  chat_placeholder: "Ask about repositories, maintainers, dependencies…"
+  examples:
+    - "Who maintains kustomize?"
+    - "What does kubebuilder depend on?"
+    - "What is a Controller?"
+
+# `retrieval:` and `viz_colors:` intentionally omitted — derived from the corpus.

@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "purpose": "Golden question/answer set for evaluating retrieval + answering over the OpenTelemetry knowledge graph. Each item lists the entities and relationship facts a correct, well-grounded answer must surface. Membership/maintainer answers reflect the cached corpus snapshot; re-run setup_db.py --refresh to realign after upstream changes.",
+    "scoring": "entity_recall = |expected_entities found in retrieved subgraph| / |expected_entities|; fact_coverage = fraction of expected_facts (case-insensitive substrings) present in retrieved graph facts. See src/evaluate.py.",
+    "version": "2026-06-22"
+  },
+  "items": [
+    {
+      "id": "qa-gov-001",
+      "category": "governance",
+      "question": "Who sits on the OpenTelemetry Governance Committee?",
+      "expected_answer": "The Governance Committee members are alolita, austinlparker, jpkrohling, maryliag, mtwo, mx-psi, svrnm, tedsuo, and trask.",
+      "expected_entities": ["Governance Committee", "alolita", "jpkrohling", "trask", "svrnm"],
+      "expected_facts": ["MEMBER_OF Governance Committee"],
+      "tags": ["governance", "people"]
+    },
+    {
+      "id": "qa-gov-002",
+      "category": "governance",
+      "question": "Who are the members of the OpenTelemetry Technical Committee?",
+      "expected_answer": "The Technical Committee includes arminru, bogdandrutu, carlosalberto, dashpole, jack-berg, jmacd, lmolkova, reyang, and tigrannajaryan.",
+      "expected_entities": ["Technical Committee", "bogdandrutu", "jack-berg", "reyang"],
+      "expected_facts": ["MEMBER_OF Technical Committee"],
+      "tags": ["governance", "people"]
+    },
+    {
+      "id": "qa-sig-001",
+      "category": "sig-ownership",
+      "question": "Which repositories does the Collector SIG own?",
+      "expected_answer": "The Collector SIG owns opentelemetry-collector, opentelemetry-collector-contrib, and opentelemetry-collector-releases (among related tooling repos).",
+      "expected_entities": ["Collector", "opentelemetry-collector", "opentelemetry-collector-contrib"],
+      "expected_facts": ["OWNS opentelemetry-collector"],
+      "tags": ["sig", "repository"]
+    },
+    {
+      "id": "qa-comp-001",
+      "category": "component-signals",
+      "question": "What signals does the Kafka exporter support and who maintains it?",
+      "expected_answer": "The Kafka exporter (collector-contrib, beta) supports traces, metrics, logs and profiles. Its active code owners include axw, MovieStoreGuy, paulojmdias and pavolloffay.",
+      "expected_entities": ["Kafka Exporter", "traces", "metrics", "logs"],
+      "expected_facts": ["SUPPORTS traces", "MAINTAINS Kafka Exporter"],
+      "tags": ["component", "signal", "maintainer"]
+    },
+    {
+      "id": "qa-comp-002",
+      "category": "component-stability",
+      "question": "Which repository contains the batch processor and what is its stability?",
+      "expected_answer": "The batch processor lives in the opentelemetry-collector (core) repository and is beta; it supports traces, metrics and logs.",
+      "expected_entities": ["Batch Processor", "opentelemetry-collector"],
+      "expected_facts": ["IN_REPO opentelemetry-collector"],
+      "tags": ["component", "repository", "stability"]
+    },
+    {
+      "id": "qa-repo-001",
+      "category": "repo-dependency",
+      "question": "What does opentelemetry-collector-contrib depend on?",
+      "expected_answer": "opentelemetry-collector-contrib depends on the core opentelemetry-collector repository.",
+      "expected_entities": ["opentelemetry-collector-contrib", "opentelemetry-collector"],
+      "expected_facts": ["DEPENDS_ON opentelemetry-collector"],
+      "tags": ["repository", "dependency"]
+    },
+    {
+      "id": "qa-repo-002",
+      "category": "repo-dependency",
+      "question": "Which specifications does the opentelemetry-go repository implement?",
+      "expected_answer": "opentelemetry-go implements the API Specification, the SDK Specification, and OTLP.",
+      "expected_entities": ["opentelemetry-go", "API Specification", "SDK Specification"],
+      "expected_facts": ["IMPLEMENTS"],
+      "tags": ["repository", "spec"]
+    },
+    {
+      "id": "qa-spec-001",
+      "category": "spec-concept",
+      "question": "Which specification defines the Tracer and Span concepts?",
+      "expected_answer": "The API Specification defines the Tracer and Span concepts.",
+      "expected_entities": ["API Specification", "Span", "Tracer"],
+      "expected_facts": ["API Specification DEFINES Span", "API Specification DEFINES Tracer"],
+      "tags": ["spec", "concept"]
+    },
+    {
+      "id": "qa-spec-002",
+      "category": "spec-signal",
+      "question": "Which signals does OTLP carry?",
+      "expected_answer": "OTLP carries traces, metrics, logs and profiles.",
+      "expected_entities": ["OTLP", "traces", "metrics", "logs", "profiles"],
+      "expected_facts": ["DEFINES traces", "DEFINES profiles"],
+      "tags": ["spec", "signal"]
+    },
+    {
+      "id": "qa-concept-001",
+      "category": "concept",
+      "question": "What is the difference between a Span and a Trace?",
+      "expected_answer": "A Span is a single timed operation with a name, timing, attributes, events and links; a Trace is the tree of spans sharing a trace id that describes one end-to-end request.",
+      "expected_entities": ["Span", "Trace"],
+      "expected_facts": [],
+      "tags": ["concept"]
+    },
+    {
+      "id": "qa-concept-002",
+      "category": "concept",
+      "question": "What is a Sampler in the OpenTelemetry SDK?",
+      "expected_answer": "A Sampler is an SDK component that decides which spans are recorded and exported. It is defined by the SDK Specification.",
+      "expected_entities": ["Sampler", "SDK Specification"],
+      "expected_facts": ["SDK Specification DEFINES Sampler"],
+      "tags": ["concept", "spec"]
+    },
+    {
+      "id": "qa-semconv-001",
+      "category": "semantic-conventions",
+      "question": "Where are the HTTP semantic conventions defined?",
+      "expected_answer": "The http semantic conventions are defined in the semantic-conventions repository.",
+      "expected_entities": ["http", "semantic-conventions"],
+      "expected_facts": ["IN_REPO semantic-conventions"],
+      "tags": ["semconv", "repository"]
+    },
+    {
+      "id": "qa-signal-001",
+      "category": "signal",
+      "question": "What is baggage in OpenTelemetry?",
+      "expected_answer": "Baggage is key-value context propagated alongside a trace across service boundaries; it is part of the context propagation specification.",
+      "expected_entities": ["baggage"],
+      "expected_facts": [],
+      "tags": ["signal", "concept"]
+    }
+  ]
+}

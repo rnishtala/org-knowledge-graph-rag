@@ -6,6 +6,7 @@ retrieval mode from the rag-stack-design skill.
 """
 from __future__ import annotations
 
+import re
 from contextlib import contextmanager
 
 from neo4j import GraphDatabase
@@ -14,15 +15,19 @@ from config import settings
 
 VECTOR_INDEX = "chunk_embeddings"
 
-# Constraints keep entity ids unique so MERGE is idempotent across re-ingests.
-CONSTRAINTS = [
-    "CREATE CONSTRAINT person_id IF NOT EXISTS FOR (n:Person) REQUIRE n.id IS UNIQUE",
-    "CREATE CONSTRAINT team_id IF NOT EXISTS FOR (n:Team) REQUIRE n.id IS UNIQUE",
-    "CREATE CONSTRAINT service_id IF NOT EXISTS FOR (n:Service) REQUIRE n.id IS UNIQUE",
-    "CREATE CONSTRAINT decision_id IF NOT EXISTS FOR (n:Decision) REQUIRE n.id IS UNIQUE",
-    "CREATE CONSTRAINT document_id IF NOT EXISTS FOR (n:Document) REQUIRE n.id IS UNIQUE",
-    "CREATE CONSTRAINT chunk_id IF NOT EXISTS FOR (n:Chunk) REQUIRE n.id IS UNIQUE",
-]
+# Labels that always exist regardless of project (document/text infrastructure).
+INFRA_LABELS = ["Document", "Chunk"]
+# Cypher-safe label guard (also used by ingest to validate node types).
+LABEL_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
+
+
+def _constraints(labels: list[str]) -> list[str]:
+    """One uniqueness constraint on `id` per label, so MERGE is idempotent."""
+    return [
+        f"CREATE CONSTRAINT {label.lower()}_id IF NOT EXISTS "
+        f"FOR (n:{label}) REQUIRE n.id IS UNIQUE"
+        for label in labels if LABEL_RE.match(label)
+    ]
 
 
 def get_driver():
@@ -42,10 +47,12 @@ def session():
         driver.close()
 
 
-def setup_schema() -> None:
-    """Create uniqueness constraints and the vector index."""
+def setup_schema(node_labels: list[str] | None = None) -> None:
+    """Create uniqueness constraints (one per node label present in the corpus,
+    plus the infra labels) and the vector index."""
+    labels = list(dict.fromkeys((node_labels or []) + INFRA_LABELS))
     with session() as sess:
-        for stmt in CONSTRAINTS:
+        for stmt in _constraints(labels):
             sess.run(stmt)
         sess.run(
             f"""

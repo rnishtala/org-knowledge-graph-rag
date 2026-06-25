@@ -1,13 +1,11 @@
-"""One-shot: generate synthetic data, then ingest it into Neo4j.
+"""Backwards-compatible alias for rebuild.py.
 
-Usage:  python setup_db.py
+  python setup_db.py [--refresh] [--profile <name>]
+
+Prefer `python rebuild.py` directly — it's the canonical, multi-project entry
+point (see its module docstring). This shim forwards to it unchanged.
 """
-from src.generate_data import main as generate
-from src.ingest import ingest
+from rebuild import main
 
 if __name__ == "__main__":
-    print("1/2 Generating synthetic corpus…")
-    generate()
-    print("\n2/2 Ingesting into Neo4j (graph + vector index)…")
-    ingest(reset=True)
-    print("\nDone. Launch the chat with:  streamlit run app.py")
+    main()

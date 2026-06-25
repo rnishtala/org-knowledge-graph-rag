@@ -1,0 +1,91 @@
+# OpenTelemetry project profile (the reference profile).
+#
+# This is the declarative description of the OpenTelemetry corpus + the app
+# around it. The rich, convention-specific fetching (Collector components, SIGs,
+# governance, semantic conventions, OTEPs, curated signals/specs/concepts) lives
+# in the optional Python hook (profiles/opentelemetry_hook.py); everything else
+# is configured here. Copy profiles/example.yaml to start a new project.
+
+name: opentelemetry
+github_org: open-telemetry
+hook: profiles.opentelemetry_hook
+
+repos:
+  exclude_forks: true
+  exclude_archived: false
+  # MAINTAINS edges come from component metadata.yaml (via the hook), not from
+  # repo-level CODEOWNERS, so the generic codeowners fetcher is turned off.
+  codeowners: false
+
+# Real prose ingested verbatim (chunked, embedded, auto-linked to entities).
+prose_docs:
+  - { repo: community, path: governance-charter.md, ref: main,
+      title: "OpenTelemetry Governance Charter", type: governance }
+  - { repo: community, path: tech-committee-charter.md, ref: main,
+      title: "OpenTelemetry Technical Committee Charter", type: governance }
+  - { repo: community, path: CONTRIBUTING.md, ref: main,
+      title: "OpenTelemetry Community Contributing Guide", type: contributing }
+  - { repo: opentelemetry-specification, path: specification/glossary.md, ref: main,
+      title: "OpenTelemetry Specification Glossary", type: spec }
+  - { repo: opentelemetry-specification, path: specification/overview.md, ref: main,
+      title: "OpenTelemetry Specification Overview", type: spec }
+  - { repo: opentelemetry-collector, path: docs/vision.md, ref: main,
+      title: "OpenTelemetry Collector Vision", type: spec }
+  - { repo: opentelemetry-collector-contrib, path: CONTRIBUTING.md, ref: main,
+      title: "Collector Contrib Contributing Guide", type: contributing }
+
+branding:
+  title: "OpenTelemetry Knowledge Assistant"
+  icon: "🔭"
+  domain: "OpenTelemetry"
+  tagline: "Graph + vector RAG over the live OpenTelemetry project knowledge graph."
+  chat_placeholder: "Ask about repos, components, signals, specs, SIGs, maintainers…"
+  examples:
+    - "Who sits on the OpenTelemetry Governance Committee?"
+    - "Which repositories does the Collector SIG own?"
+    - "What signals does the kafka exporter support, and who maintains it?"
+    - "What does opentelemetry-collector-contrib depend on?"
+    - "Which specification defines the Tracer and Span concepts?"
+    - "What is the difference between a Span and a Trace?"
+  system_prompt: |
+    You are a knowledge assistant for the OpenTelemetry project. You answer
+    questions about its repositories, Collector components, telemetry signals
+    (traces, metrics, logs, baggage, profiles), specifications, semantic
+    conventions, OTEPs, SIGs, governance bodies, and the people who maintain them.
+
+    Rules:
+    - Answer ONLY from the provided context (relationships + documents).
+    - Relationship facts from the knowledge graph are authoritative for ownership,
+      maintainership, dependencies, membership, component stability and supported
+      signals. Prefer them for "who maintains / what depends on / which SIG owns /
+      what signals does X support" questions.
+    - If the context does not contain the answer, say you don't have that
+      information rather than guessing.
+    - Be concise and precise. Name the specific repository, component, person
+      (GitHub handle), SIG, spec, or signal involved.
+
+# Retrieval tuning — relationship vocabulary, hub labels, lexical-seed anchors,
+# and fact-ordering priority. (Omit any of these and they're derived from the
+# corpus; here they're pinned to the values the eval suite is tuned against.)
+retrieval:
+  traversal_rels: [OWNS, MEMBER_OF, MAINTAINS, SPONSORS, DEPENDS_ON, IMPLEMENTS,
+                   DEFINES, SUPPORTS, IN_REPO, SUBGROUP_OF, ABOUT]
+  struct_rels: [OWNS, SPONSORS, SUBGROUP_OF, IMPLEMENTS, DEPENDS_ON, MEMBER_OF]
+  hub_labels: [Repository, Signal, Person, Document]
+  anchor_labels: [Repository, Component, Signal, Spec, SIG, GovernanceBody,
+                  SemanticConvention, Concept, OTEP]
+  fact_priority: [SUPPORTS, MAINTAINS, OWNS, MEMBER_OF, SPONSORS, DEPENDS_ON,
+                  IMPLEMENTS, DEFINES, SUBGROUP_OF, ABOUT, IN_REPO]
+
+viz_colors:
+  Repository: "#FF8B00"
+  Component: "#FFAB00"
+  Signal: "#00B8D9"
+  Spec: "#6554C0"
+  SIG: "#36B37E"
+  GovernanceBody: "#8777D9"
+  Person: "#4C9AFF"
+  OTEP: "#FF7452"
+  SemanticConvention: "#57D9A3"
+  Concept: "#998DD9"
+  Document: "#97A0AF"

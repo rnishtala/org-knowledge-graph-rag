@@ -6,6 +6,12 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# Keep the app fully offline: disable LangChain/LangSmith tracing so nothing
+# tries to POST runs to api.smith.langchain.com (which otherwise errors and
+# leaks data off-machine if the ambient shell has tracing enabled).
+for _trace_var in ("LANGCHAIN_TRACING_V2", "LANGCHAIN_TRACING", "LANGSMITH_TRACING"):
+    os.environ[_trace_var] = "false"
+
 
 def _int(name: str, default: int) -> int:
     try:
@@ -30,13 +36,53 @@ class Settings:
 
     # Retrieval
     top_k: int = field(default_factory=lambda: _int("TOP_K", 8))
-    seed_k: int = field(default_factory=lambda: _int("SEED_K", 6))
-    max_neighbors: int = field(default_factory=lambda: _int("MAX_NEIGHBORS", 20))
+    seed_k: int = field(default_factory=lambda: _int("SEED_K", 10))
+    max_neighbors: int = field(default_factory=lambda: _int("MAX_NEIGHBORS", 110))
     max_hops: int = field(default_factory=lambda: _int("MAX_HOPS", 2))
+    # Per-seed, per-relationship-type neighbor cap during expansion. Bounds the
+    # fan-out through supernodes (e.g. the contrib repo, shared signals).
+    per_rel: int = field(default_factory=lambda: _int("PER_REL", 10))
+    max_facts: int = field(default_factory=lambda: _int("MAX_FACTS", 80))
 
-    # Paths
-    data_dir: str = os.path.join(os.path.dirname(__file__), "data")
-    corpus_path: str = os.path.join(os.path.dirname(__file__), "data", "corpus.json")
+    # Corpus fetch (from GitHub). Token is optional but raises the API rate limit
+    # from 60/hr to 5000/hr; raw files come from the CDN, which is not rate-limited.
+    # github_org is a fallback — the active profile's `github_org` takes precedence.
+    github_org: str = os.getenv("GITHUB_ORG", "open-telemetry")
+    github_token: str = os.getenv("GITHUB_TOKEN", "")
+    # 0 = fetch every collector component manifest; set a small number for quick builds.
+    component_limit: int = field(default_factory=lambda: _int("COMPONENT_LIMIT", 0))
+    fetch_concurrency: int = field(default_factory=lambda: _int("FETCH_CONCURRENCY", 12))
+
+    # Active project profile. Selects profiles/<profile>.yaml and the per-profile
+    # data directory, so several projects (opentelemetry, kubernetes, …) can
+    # coexist without clobbering each other's corpus/embeddings/golden sets.
+    profile: str = os.getenv("PROFILE", "opentelemetry")
+    project_root: str = os.path.dirname(__file__)
+    profiles_dir: str = os.path.join(os.path.dirname(__file__), "profiles")
+
+    @property
+    def data_dir(self) -> str:
+        return os.path.join(self.project_root, "data", self.profile)
+
+    @property
+    def corpus_path(self) -> str:
+        return os.path.join(self.data_dir, "corpus.json")
+
+    @property
+    def embed_cache_path(self) -> str:
+        return os.path.join(self.data_dir, "embeddings.json")
+
+    @property
+    def golden_qa_path(self) -> str:
+        return os.path.join(self.data_dir, "golden_qa.json")
+
+    @property
+    def golden_pr_path(self) -> str:
+        return os.path.join(self.data_dir, "golden_pr_scenarios.json")
+
+    @property
+    def profile_path(self) -> str:
+        return os.path.join(self.profiles_dir, f"{self.profile}.yaml")
 
 
 settings = Settings()

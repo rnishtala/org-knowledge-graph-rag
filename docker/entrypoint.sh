@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Container entrypoint for the Streamlit app.
 #   1. wait for Neo4j to accept connections
-#   2. if the graph is empty, generate synthetic data + ingest (needs Ollama)
+#   2. if the graph is empty, build the corpus for $PROFILE + ingest (needs Ollama)
 #   3. launch Streamlit
 set -euo pipefail
 
@@ -38,8 +38,8 @@ PY
 )
 
 if [ "${NODE_COUNT}" -eq 0 ]; then
-    echo "Graph is empty — generating synthetic data and ingesting (via Ollama at ${OLLAMA_BASE_URL}) ..."
-    python setup_db.py
+    echo "Graph is empty — building corpus for profile '${PROFILE:-opentelemetry}' and ingesting (via Ollama at ${OLLAMA_BASE_URL}) ..."
+    python rebuild.py --profile "${PROFILE:-opentelemetry}"
 else
     echo "Graph already has ${NODE_COUNT} nodes — skipping ingest."
 fi

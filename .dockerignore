@@ -4,4 +4,8 @@ __pycache__/
 .env
 .git/
 .DS_Store
-data/corpus.json
+# Large, regenerable artifacts (per-profile). Golden datasets are NOT ignored —
+# they're part of the image so eval works in-container.
+data/*/corpus.json
+data/*/embeddings.json
+data/*/embeddings.json.tmp
